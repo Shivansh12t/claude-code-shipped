@@ -1,0 +1,39 @@
+{
+  "name": "claude-code-shipped",
+  "description": "Claude Code Shipped: a year-in-review of your code and your Claude Code usage",
+  "owner": {
+    "name": "Shivansh Tuteja"
+  },
+  "plugins": [
+    {
+      "name": "code-shipped",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "description": "Generate a Spotify-style year-in-review of your GitHub commits and Claude Code usage: lines shipped, languages, API-dollar burn rate, top projects, vibe-coded share, personalised insights and shareable story cards. Runs locally.",
+      "author": {
+        "name": "Shivansh Tuteja"
+      },
+      "homepage": "https://github.com/Shivansh12t/claude-code-shipped",
+      "repository": "https://github.com/Shivansh12t/claude-code-shipped",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "year-in-review",
+        "recap",
+        "wrapped",
+        "github-stats",
+        "claude-code-usage",
+        "api-cost",
+        "token-usage",
+        "vibe-coding",
+        "developer-stats",
+        "shareable",
+        "claude-code",
+        "skill"
+      ]
+    }
+  ]
+}
