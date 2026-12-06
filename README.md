@@ -41,13 +41,13 @@ Everything runs on your machine. The result is a single HTML file.
 
 ```
 /plugin marketplace add Shivansh12t/claude-code-shipped
-/plugin install code-shipped@claude-code-shipped
+/plugin install claude-code-shipped@claude-code-shipped
 ```
 
 ### Option B: Manual clone
 
 ```sh
-git clone https://github.com/Shivansh12t/claude-code-shipped ~/.claude/skills/code-shipped
+git clone https://github.com/Shivansh12t/claude-code-shipped ~/.claude/skills/claude-code-shipped
 ```
 
 ### Prerequisites
@@ -61,22 +61,22 @@ git clone https://github.com/Shivansh12t/claude-code-shipped ~/.claude/skills/co
 Inside Claude Code (the skill only runs when you call it; Claude won't trigger it on its own):
 
 ```
-/code-shipped
-/code-shipped 2026
+/claude-code-shipped
+/claude-code-shipped 2026
 ```
 
 Or run it directly, with no Claude session needed:
 
 ```sh
-python3 ~/.claude/skills/code-shipped/scripts/run.py --year 2026
+python3 ~/.claude/skills/claude-code-shipped/scripts/run.py --year 2026
 ```
 
-It writes `./code-shipped-2026/shipped.html` and opens it. Use arrow keys, taps or swipes to move through the story. The first run fetches per-commit file details and can take a few minutes; later runs reuse a local cache.
+It writes `./claude-code-shipped-2026/shipped.html` and opens it. Use arrow keys, taps or swipes to move through the story. The first run fetches per-commit file details and can take a few minutes; later runs reuse a local cache.
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--year` | current year | Year to recap, compared with the year before |
-| `--out` | `./code-shipped-<year>` | Output folder |
+| `--out` | `./claude-code-shipped-<year>` | Output folder |
 | `--bulk` | `20000` | Ignore single commits above this many changed lines (vendored folders, data dumps) |
 | `--vibe` | `2000` | Lines per day that count as a big-ship day |
 | `--no-open` | off | Don't open the browser |
@@ -99,7 +99,7 @@ It writes `./code-shipped-2026/shipped.html` and opens it. Use arrow keys, taps 
 ## Project layout
 
 ```
-SKILL.md                 skill definition (/code-shipped)
+SKILL.md                 skill definition (/claude-code-shipped)
 scripts/run.py           one-command pipeline
 scripts/collect_github.py  commits, per-file languages, contribution calendar via gh
 scripts/collect_claude.py  cost, tokens, tools, sessions from ~/.claude logs

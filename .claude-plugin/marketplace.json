@@ -6,7 +6,7 @@
   },
   "plugins": [
     {
-      "name": "code-shipped",
+      "name": "claude-code-shipped",
       "source": "./",
       "strict": false,
       "skills": [
