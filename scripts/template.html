@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Claude Code Shipped</title>
+<style>
+:root{--h:min(94vh,920px);--w:calc(var(--h)*9/19.2)}
+@media(max-width:520px){:root{--h:100dvh;--w:100vw}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#050507;color:#fff;display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased;
+  font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Segoe UI",system-ui,sans-serif;transition:background .6s}
+body::before{content:"";position:fixed;inset:-10%;background:radial-gradient(50% 50% at 50% 50%,var(--glow,#4c1d95),transparent 70%);filter:blur(60px);opacity:.55;transition:background .8s}
+.phone{position:relative;width:var(--w);height:var(--h);font-size:calc(var(--w)/390*16);border-radius:3.1em;overflow:hidden;background:#000;
+  box-shadow:0 0 0 .5em #15151a,0 0 0 .56em #3a3a44,0 3em 8em rgba(0,0,0,.65);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+@media(max-width:520px){.phone{border-radius:0;box-shadow:none}}
+.progress{position:absolute;z-index:20;top:1.1em;left:1em;right:1em;display:flex;gap:.28em}
+.progress i{flex:1;height:.24em;border-radius:9em;background:rgba(255,255,255,.25);overflow:hidden;cursor:pointer}
+.progress i::after{content:"";display:block;height:100%;width:0;background:#fff}
+.progress i.done::after{width:100%}.progress i.cur::after{width:100%;animation:fill 7s linear forwards}
+.paused .progress i.cur::after{animation-play-state:paused}
+@keyframes fill{from{width:0}to{width:100%}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:4.2em 1.7em 3em;background:var(--bg);overflow:hidden}
+.screen.on{display:flex;animation:enter .5s cubic-bezier(.2,.9,.2,1)}
+@keyframes enter{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.blob{position:absolute;border-radius:50%;filter:blur(2.2em);opacity:.7;animation:float 9s ease-in-out infinite alternate;pointer-events:none}
+.b1{width:22em;height:22em;background:var(--glow);top:-8em;right:-9em}
+.b2{width:16em;height:16em;background:var(--accent);opacity:.28;bottom:-6em;left:-7em;animation-duration:12s}
+@keyframes float{to{transform:translate(-2em,3em) scale(1.15)}}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:1.1em 1.1em;mask-image:linear-gradient(#000 0,transparent 55%);-webkit-mask-image:linear-gradient(#000 0,transparent 55%);pointer-events:none}
+.screen>*:not(.blob):not(.grain){position:relative}
+.rise{opacity:0;transform:translateY(1.2em)}
+.on .rise{animation:rise .7s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i,0)*.12s + .1s)}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.72em;color:var(--accent);margin-bottom:1em}
+h1,h2{font-weight:900;letter-spacing:-.04em;line-height:.95}
+h2{font-size:2.1em;margin-bottom:.45em}
+.huge{font-weight:900;font-size:5.4em;letter-spacing:-.06em;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums}
+.mid{font-weight:900;font-size:3.4em;letter-spacing:-.05em;line-height:.95;color:var(--accent)}
+.sub{color:rgba(255,255,255,.7);font-size:1.02em;line-height:1.4;margin-top:1em}
+.up{color:#7dffb2}.down{color:#ff8f8f}
+.pill{display:inline-block;background:rgba(255,255,255,.13);padding:.35em .8em;border-radius:99px;font-weight:700;font-size:.82em;margin:.4em .4em 0 0}
+.stats{display:flex;gap:1.6em;margin-top:1.4em;flex-wrap:wrap}
+.stats b{display:block;font-size:1.8em;font-weight:900;letter-spacing:-.04em}.stats span{font-size:.78em;opacity:.65}
+.note{position:absolute!important;left:1.7em;right:1.7em;bottom:1.6em;font-size:.68em;opacity:.55;line-height:1.35}
+.hb{display:grid;grid-template-columns:5.2em 1fr 3.4em;gap:.7em;align-items:center;margin:.75em 0;font-weight:700;font-size:.9em}
+.hb i{display:block;height:.9em;border-radius:99px;background:var(--c,var(--accent));width:0}
+.on .hb i{animation:grow 1s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i,0)*.1s + .3s)}
+@keyframes grow{to{width:var(--w2)}}
+.hb em{font-style:normal;opacity:.65;text-align:right;font-variant-numeric:tabular-nums;font-size:.9em}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;gap:.18em;height:11em;margin-top:1.3em}
+.bars div{flex:1;border-radius:.3em .3em 0 0;background:var(--accent);height:0}
+.bars div.p{background:rgba(255,255,255,.22)}
+.on .bars div{animation:up .9s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i,0)*.03s + .3s)}
+@keyframes up{to{height:var(--h2)}}
+.axis{display:flex;gap:.18em;font-size:.6em;opacity:.6;margin-top:.4em}.axis span{flex:1;text-align:center}
+.heat{display:flex;flex-direction:column;gap:.2em;margin-top:1.2em}.hr{display:grid;grid-template-columns:.9em repeat(31,1fr);gap:.16em;align-items:center}.hr u{text-decoration:none;font-size:.6em;opacity:.55;font-weight:800}
+.heat b{aspect-ratio:1;border-radius:.2em;background:rgba(255,255,255,.07);opacity:0}.heat b.x{background:none}
+.on .heat b{animation:pop .4s ease forwards;animation-delay:calc(var(--d)*.012s + .2s)}
+@keyframes pop{from{transform:scale(0)}to{opacity:1;transform:none}}
+.dots{display:flex;flex-wrap:wrap;gap:.3em;margin-top:1.2em}
+.dots b{width:.95em;height:.95em;border-radius:50%;background:rgba(255,255,255,.12)}
+.dots b.l{background:var(--accent);box-shadow:0 0 .8em var(--accent)}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:1.4em;padding:1.2em;backdrop-filter:blur(10px);margin-top:1em}
+.ins{display:flex;gap:1em;align-items:center;padding:1em 0;border-top:1px solid rgba(255,255,255,.12)}.ib{width:3.4em;height:3.4em;flex:none;border-radius:1.1em;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}.ins small{display:block;font-weight:800;font-size:.66em;letter-spacing:.16em;text-transform:uppercase}.ins b{display:block;font-size:1.5em;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin:.1em 0}.ins span{font-size:.8em;opacity:.65;line-height:1.3;display:block}
+.emoji{font-size:4.4em;line-height:1;margin-bottom:.15em;display:inline-block;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-.15em) rotate(6deg)}}
+.donut{width:11em;height:11em;border-radius:50%;margin:.8em auto 1em;display:grid;place-items:center;
+  mask:radial-gradient(circle,transparent 3.4em,#000 3.5em);-webkit-mask:radial-gradient(circle,transparent 3.4em,#000 3.5em);transform:rotate(-90deg)}
+.legend span{display:inline-flex;align-items:center;gap:.4em;margin:.25em .9em .25em 0;font-weight:700;font-size:.85em}
+.legend i{width:.7em;height:.7em;border-radius:50%;display:inline-block}
+.card .hb{grid-template-columns:9.5em 1fr 2.6em;font-size:.82em}
+.stack{display:flex;height:1.6em;border-radius:9em;overflow:hidden;margin:1.2em 0 .6em;background:rgba(255,255,255,.1)}
+.stack div{height:100%;width:0}
+.on .stack div{animation:grow 1s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i,0)*.08s + .3s)}
+.ring{width:11em;height:11em;border-radius:50%;margin:1em 0;display:grid;place-items:center;font-weight:900;font-size:1em;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.ring div{width:3.3em;height:3.3em;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:2.6em;letter-spacing:-.05em}
+.final{padding:3.2em .9em .9em;justify-content:center;align-items:center;gap:.7em}
+.final svg{width:100%;height:auto;max-height:calc(100% - 5em);border-radius:1em;box-shadow:0 1em 3em rgba(0,0,0,.5)}
+.btns{display:flex;gap:.5em;width:100%}
+.btns button{flex:1;border:0;border-radius:99px;padding:.8em .4em;font:800 .82em inherit;font-family:inherit;color:#000;background:#fff;cursor:pointer}
+.vchips button{padding:.55em .2em;font-size:.74em}
+.btns button.alt{background:rgba(255,255,255,.16);color:#fff}
+.kb{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:12px;opacity:.4}
+@media(max-width:520px){.kb{display:none}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="progress" id="progress"></div>
+  <div id="screens"></div>
+</div>
+<div class="kb">tap · swipe · ← → · hold to pause · P to blur private repo names</div>
+<script>
+const D = __DATA__;
+const Y = String(D.year), PY = String(D.year - 1);
+const G = D.gh[Y], GP = D.gh[PY], C = D.claude, T = C.totals, X = D.derived;
+const n = v => Math.round(v).toLocaleString();
+const k = v => v >= 1e9 ? (v/1e9).toFixed(1)+'B' : v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? (v/1e3).toFixed(v>=1e5?0:1)+'K' : String(Math.round(v));
+const usd = v => '$' + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2));
+const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
+const delta = (a, b) => { const p = pct(a, b); return p === null ? '' : `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p).toLocaleString()}%</span> vs ${PY}`; };
+const deltaTxt = (a, b) => { const p = pct(a, b); return p === null ? '' : `${p>=0?'▲':'▼'} ${Math.abs(p)}% vs ${PY}`; };
+const MN = 'JFMAMJJASOND'.split('');
+const MODEL = m => ({'claude-sonnet-5-5':'Sonnet 5.5','claude-sonnet-5':'Sonnet 5','claude-opus-5-5':'Opus 5.5','claude-opus-5':'Opus 5','claude-fable-5-2':'Fable 5.2','claude-haiku-5-5':'Haiku 5.5'}[m] || m);
+const LC = {TypeScript:'#3b82f6',JavaScript:'#facc15',Python:'#22c55e',Go:'#22d3ee',Rust:'#fb923c',C:'#94a3b8','C++':'#f472b6',Java:'#ef4444',Markdown:'#a78bfa',CSS:'#c084fc',HTML:'#f97316',SQL:'#2dd4bf',Shell:'#a3e635',YAML:'#fbbf24',PHP:'#818cf8',Lua:'#60a5fa',Docker:'#38bdf8'};
+const lc = l => LC[l] || '#cbd5e1';
+const fmtDay = s => s ? new Date(s + 'T12:00').toLocaleDateString(undefined, {month:'long', day:'numeric'}) : '—';
+const hr = h => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let blur = location.search.includes('blur');
+const rn = r => blur ? '••••••' : r.split('/')[1];
+const mk = x => blur ? '••••••' : x;
+
+const topDay = Object.entries(C.by_day).sort((a,b)=>b[1].cost-a[1].cost)[0];
+const hoursArr = Array.from({length:24}, (_, h) => C.hours[h]);
+const peakHour = hoursArr.indexOf(Math.max(...hoursArr));
+const savings = T.nocache_cost - T.cost;
+const models = Object.entries(C.by_model).filter(([,v])=>v.cost>0.01).sort((a,b)=>b[1].cost-a[1].cost);
+const MC = ['#d8b4fe','#fda4af','#fcd34d','#5eead4','#93c5fd','#cbd5e1'];
+const tools = C.tools.filter(([t])=>t!=='SubagentHandback').slice(0, 5);
+const HIDE = ['clear','model','compact','login','init','context','plugin','effort','resume','skills','reload-plugins','restart','remote-control','config','help','status','cost','exit'];
+const skillMap = {}; [...C.skills, ...C.slash.filter(([s]) => !HIDE.includes(s))].forEach(([s,c]) => skillMap[s] = (skillMap[s]||0) + c);
+const skills = Object.entries(skillMap).sort((a,b)=>b[1]-a[1]).slice(0,4);
+const langTotal = G.langs.reduce((a, [,v]) => a + v, 0) || 1;
+const topLangs = G.langs.slice(0, 6);
+const first = new Date(C.first).toLocaleDateString(undefined,{month:'short',day:'numeric'}), last = new Date(C.last).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+// helpers
+const R = (i, html, tag='div', cls='') => `<${tag} class="rise ${cls}" style="--i:${i}">${html}</${tag}>`;
+const hbars = rows => { const m = Math.max(1, ...rows.map(r => r[1]));
+  return rows.map((r, i) => `<div class="hb" style="--i:${i};--w2:${r[1]/m*100}%;--c:${r[3]||'var(--accent)'}"><span>${r[0]}</span><i></i><em>${r[2] ?? k(r[1])}</em></div>`).join(''); };
+const bars = (vals, prev, labels) => { const m = Math.max(1, ...vals, ...(prev||[]));
+  return `<div class="bars">${vals.map((v,i)=>`${prev?`<div class="p" style="--i:${i};--h2:${prev[i]/m*100}%"></div>`:''}<div style="--i:${i};--h2:${v/m*100}%"></div>`).join('')}</div><div class="axis">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`; };
+const calMonths = (weeks, year) => { const m = Array.from({length:12}, () => Array(31).fill(null)), start = new Date(year, 0, 1); start.setDate(1 - start.getDay());
+  weeks.forEach((w, wi) => w.forEach((v, di) => { const d = new Date(start); d.setDate(start.getDate() + wi*7 + di); if (d.getFullYear() === year) m[d.getMonth()][d.getDate()-1] = v; })); return m; };
+const lvlFn = weeks => { const flat = weeks.flat().filter(v=>v>0).sort((a,b)=>a-b), q = p => flat[Math.floor(flat.length*p)] || 1, qs = [q(.25), q(.5), q(.75)];
+  return v => v === 0 ? 0 : v <= qs[0] ? 1 : v <= qs[1] ? 2 : v <= qs[2] ? 3 : 4; };
+const heatHtml = (weeks, year) => { const lv = lvlFn(weeks), m = calMonths(weeks, year);
+  return `<div class="heat">${m.map((row, mi) => `<div class="hr"><u>${MN[mi]}</u>${row.map((v, di) => v === null ? '<b class="x"></b>' : `<b style="--d:${mi*2+di};${lv(v)?`background:var(--accent);filter:brightness(${[0,.45,.7,.95,1.25][lv(v)]})`:''}"></b>`).join('')}</div>`).join('')}</div>`; };
+
+const ICON = {grow:'M3 17l6-6 4 4 8-8M15 7h6v6', gone:'M3 7l6 6 4-4 8 8M15 17h6v-6', new:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+  first:'M5 21V4M5 4h11l-2 4 2 4H5', poly:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5', focus:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12.01V12'};
+const iconSvg = (kind, col, size='1.6em') => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[kind]||ICON.new}"/></svg>`;
+const slides = [];
+const S = (bg, glow, accent, html, o={}) => slides.push({bg, glow, accent, html, ...o});
+
+S('#0a0712','#7c3aed','#c4b5fd', `
+  ${R(0,'<div class="eyebrow">Your year in code</div>')}
+  ${R(1,`<h1 style="font-size:3.9em">Claude<br>Code<br><span style="color:var(--accent)">Shipped</span></h1>`)}
+  ${R(2,`<div style="font-size:7em;font-weight:900;letter-spacing:-.07em;line-height:1;-webkit-text-stroke:.025em var(--accent);color:transparent">${Y}</div>`)}
+  ${R(3,`<p class="sub">@${esc(D.login)} · GitHub + Claude Code in one recap.<br>Tap to begin →</p>`)}`);
+
+S('#05140d','#10b981','#6ee7b7', `
+  ${R(0,'<div class="eyebrow">Lines shipped</div>')}
+  ${R(1,'<h2>You changed</h2>')}
+  ${R(2,`<div class="huge" data-count="${G.add+G.del}">0</div>`)}
+  ${R(3,'<h2 style="margin-top:.3em">lines of code.</h2>')}
+  ${R(4,`<div class="stats"><div><b class="up">+${n(G.add)}</b><span>added</span></div><div><b class="down">−${n(G.del)}</b><span>deleted</span></div></div>`)}
+  <div class="card rise" style="--i:5"><div class="hb" style="margin:0 0 .5em;--i:6;--w2:${(GP.add+GP.del)/Math.max(G.add+G.del,GP.add+GP.del)*100}%;--c:#ffffff55"><span>${PY}</span><i></i><em>${k(GP.add+GP.del)}</em></div>
+  <div class="hb" style="margin:0;--i:7;--w2:${(G.add+G.del)/Math.max(G.add+G.del,GP.add+GP.del)*100}%"><span>${Y}</span><i></i><em>${k(G.add+G.del)}</em></div></div>
+  ${R(6,`<p class="sub" style="margin-top:.6em">${delta(G.add+G.del, GP.add+GP.del)}</p>`)}
+  <p class="note">Single commits over ${n(D.bulk)} lines (vendored dirs, data dumps) are excluded: ${GP.bulk_skipped.length} in ${PY}, ${G.bulk_skipped.length} in ${Y}.</p>`);
+
+S('#150a1f','#d946ef','#f0abfc', `
+  ${R(0,'<div class="eyebrow">Big ship days</div>')}
+  ${R(1,`<h2>Days you moved ${n(D.vibe)}+ lines</h2>`)}
+  ${R(2,`<div class="huge" data-count="${G.vibe_days}">0</div>`)}
+  ${R(3,`<p class="sub">${PY}: <b>${GP.vibe_days}</b> days · ${delta(G.vibe_days, GP.vibe_days)}</p>`)}
+  ${R(4,`<div class="dots">${Array.from({length:Math.max(G.vibe_days,GP.vibe_days)},(_,i)=>`<b class="${i<G.vibe_days?'l':''}"></b>`).join('')}</div>`)}
+  ${R(5,`<div class="stats"><div><b>${G.active_days}</b><span>active days (${PY}: ${GP.active_days})</span></div><div><b>${G.longest_streak}</b><span>day best streak</span></div></div>`)}`);
+
+S('#071524','#0ea5e9','#7dd3fc', `
+  ${R(0,'<div class="eyebrow">Your year, day by day</div>')}
+  ${R(1,`<h2>${n(D.contrib[Y].contributionCalendar.totalContributions)} contributions</h2>`)}
+  ${R(2,`<div style="transform:rotate(0)">${heatHtml(D.cal[Y], D.year)}</div>`)}
+  ${R(3,`<p class="sub">Includes private repos. Busiest month: <b>${new Date(2000, G.months.indexOf(Math.max(...G.months))).toLocaleString(undefined,{month:'long'})}</b>.</p>`)}
+  ${R(4, bars(G.months, GP.months, MN))}
+  ${R(5,`<p class="sub" style="margin-top:.6em"><span style="opacity:.5">▇</span> ${PY} &nbsp; <span style="color:var(--accent)">▇</span> ${Y}</p>`)}`);
+
+S('#0b0f1a','#3b82f6', lc(topLangs[0][0]), `
+  ${R(0,'<div class="eyebrow">Your stack</div>')}
+  ${R(1,`<h2>${topLangs[0][0]} was your language</h2>`)}
+  ${R(2,`<div class="mid">${Math.round(topLangs[0][1]/langTotal*100)}%</div>`)}
+  ${R(3,`<div class="stack">${topLangs.map((l,i)=>`<div style="--i:${i};--w2:${l[1]/langTotal*100}%;background:${lc(l[0])}"></div>`).join('')}</div>`)}
+  ${R(4,`<div class="legend">${topLangs.map(l=>`<span><i style="background:${lc(l[0])}"></i>${l[0]} ${Math.round(l[1]/langTotal*100)}%</span>`).join('')}</div>`)}
+  ${R(5,`<p class="sub">Measured from the actual files in your commits (lockfiles, vendored code and data excluded), private repos included.</p>`)}`);
+
+const INS = D.insights.slice(0, 3);
+S('#120a1c','#a855f7','#e9d5ff', `
+  ${R(0,'<div class="eyebrow">What changed in you</div>')}
+  ${R(1,`<h2>${PY} → ${Y}, in your code</h2>`)}
+  ${INS.map((ins,i)=>{ const col = ins.lang ? lc(ins.lang) : '#e9d5ff';
+    return R(2+i,`<div class="ins"><div class="ib" style="--c:${col}">${iconSvg(ins.icon,col,'1.7em')}</div><div><small style="color:${col}">${esc(ins.kicker)}</small><b>${esc(ins.title)}</b><span>${esc(ins.body)}</span></div></div>`); }).join('')}`);
+
+
+{ const w = G.msg_words, topw = w[0] ? w[0][0] : 'update';
+S('#0f1420','#38bdf8','#7dd3fc', `
+  ${R(0,'<div class="eyebrow">Commit style</div>')}
+  ${R(1,`<h2>You’re a “${esc(topw)}” kind of dev</h2>`)}
+  ${R(2, hbars(w.map(([x,c])=>[esc(x),c,n(c)])))}
+  ${R(3,`<div class="stats"><div><b>${Math.round(G.msg_avg)}</b><span>avg chars / message</span></div><div><b>${G.msg_fix}</b><span>“fix” commits</span></div><div><b>${G.msg_oops}</b><span>wip / oops / typo</span></div></div>`)}
+  ${R(4,`<p class="sub">${G.msg_oops === 0 ? 'No “oops” commits. Suspiciously clean.' : 'We all have those late-night “typo” commits.'}</p>`)}`); }
+
+{ const fin = G.repos_finished, gy = G.repos_graveyard, mid = G.repos_started - fin - gy;
+S('#140f0a','#f59e0b','#fcd34d', `
+  ${R(0,'<div class="eyebrow">Repo graveyard</div>')}
+  ${R(1,'<h2>You started</h2>')}
+  ${R(2,`<div class="huge" data-count="${G.repos_started}">0</div>`)}
+  ${R(3,'<h2 style="margin-top:.3em">new repos this year.</h2>')}
+  ${R(4,`<div class="dots">${[...Array(fin).fill('#4ade80'),...Array(mid).fill('#fcd34d'),...Array(gy).fill('#f87171')].map(c=>`<b class="l" style="background:${c};box-shadow:0 0 .7em ${c}"></b>`).join('')}</div>`)}
+  ${R(5,`<div class="stats"><div><b class="up">${fin}</b><span>finished (10+ commits)</span></div><div><b>${mid}</b><span>in progress</span></div><div><b class="down">${gy}</b><span>one-night stands (≤2)</span></div></div>`)}
+  ${G.top_started?R(6,`<p class="sub">Most loved: <b>${esc(mk(G.top_started[0].split('/')[1]))}</b> · ${G.top_started[1]} commits.</p>`):''}`); }
+
+if (G.gap.days > 0) S('#0b1018','#06b6d4','#67e8f9', `
+  ${R(0,'<div class="eyebrow">The comeback</div>')}
+  ${R(1,'<h2>Your longest break</h2>')}
+  ${R(2,`<div class="huge" data-count="${G.gap.days}">0</div>`)}
+  ${R(3,'<h2 style="margin-top:.3em">days offline.</h2>')}
+  ${R(4,`<p class="sub">${fmtDay(G.gap.from)} → ${fmtDay(G.gap.to)}.</p>`)}
+  ${G.gap.repo?R(5,`<div class="card"><div class="eyebrow" style="margin-bottom:.3em">You came back with</div><b style="font-size:1.4em">${esc(mk(G.gap.repo.split('/')[1]))}</b><br><span class="sub">“${esc(mk(G.gap.msg||''))}”</span></div>`):''}`);
+
+S('#180d04','#f97316','#fdba74', `
+  ${R(0,'<div class="eyebrow">Burn Rate</div>')}
+  ${R(1,'<h2>At list API prices, you spent</h2>')}
+  ${R(2,`<div class="huge" data-count="${T.cost}" data-fmt="usd">$0</div>`)}
+  ${R(3,`<div class="stats"><div><b>${k(T.tokens)}</b><span>tokens</span></div><div><b>${n(C.prompts)}</b><span>prompts</span></div><div><b>${C.sessions}</b><span>sessions</span></div></div>`)}
+  ${R(4,`<p class="sub">~${Math.round(C.active_hours)}h hands-on · <b>${usd(X.cost_per_kline)}</b> per 1,000 lines shipped.</p>`)}
+  <p class="note">Claude Code logs on this machine cover ${first} – ${last}. Estimated at list prices, not your actual bill.</p>`);
+
+S('#021a19','#14b8a6','#5eead4', `
+  ${R(0,'<div class="eyebrow">Plot twist</div>')}
+  ${R(1,'<h2>Prompt caching saved you</h2>')}
+  ${R(2,`<div class="huge" data-count="${savings}" data-fmt="usd">$0</div>`)}
+  ${R(3,`<p class="sub">Uncached, this work would have cost <b>${usd(T.nocache_cost)}</b>. ${Math.round(T.cread/T.tokens*100)}% of your tokens were cache reads billed at a fraction of input price.</p>`)}`);
+
+
+{ const eq = [
+    [Math.floor(T.cost/4.5), 'coffees', `${usd(T.cost)} of burn ÷ $4.50 a flat white`],
+    [Math.round(T.tokens/120000), 'novels', 'tokens read & written, at ~120k tokens per paperback'],
+    [Math.round((G.add+G.del)/50), 'printed pages', 'of code, at 50 lines per page'],
+    [Math.round(C.active_hours/8*10)/10, 'work-days', `of focused prompting (${Math.round(C.active_hours)}h hands-on)`]];
+S('#1a0b1a','#d946ef','#f5d0fe', `
+  ${R(0,'<div class="eyebrow">In real-world units</div>')}
+  ${R(1,'<h2>Your year, translated</h2>')}
+  ${eq.map((e,i)=>R(2+i,`<div class="ins"><div><b style="font-size:2.3em;color:var(--accent);letter-spacing:-.05em">${e[0].toLocaleString()}</b> <b style="font-size:1.2em">${e[1]}</b><span>${e[2]}</span></div></div>`)).join('')}
+  <p class="note">Just for fun. Claude data covers ${first} – ${last}.</p>`); }
+(() => { let acc = 0; const tot = models.reduce((a,[,v])=>a+v.cost,0);
+  const seg = models.map(([m,v],i)=>{const s = acc/tot*100; acc += v.cost; return `${MC[i%6]} ${s}% ${acc/tot*100}%`;}).join(',');
+  S('#120a24','#8b5cf6','#d8b4fe', `
+  ${R(0,'<div class="eyebrow">Model mix</div>')}
+  ${R(1,`<h2>${MODEL(models[0][0])} did the heavy lifting</h2>`)}
+  ${R(2,`<div class="donut" style="background:conic-gradient(${seg})"></div>`)}
+  ${R(3,`<div class="legend">${models.map(([m,v],i)=>`<span><i style="background:${MC[i%6]}"></i>${MODEL(m)} ${usd(v.cost)}</span>`).join('')}</div>`)}`); })();
+
+
+{ const by = {}; Object.entries(C.by_project).forEach(([k,v]) => { const nm = C.proj_names[k] || k; (by[nm] = by[nm] || {cost:0, tokens:0}); by[nm].cost += v.cost; by[nm].tokens += v.tokens; });
+  const pod = Object.entries(by).sort((a,b)=>b[1].cost-a[1].cost).slice(0,4);
+  S('#0d1a12','#34d399','#6ee7b7', `
+  ${R(0,'<div class="eyebrow">Project podium</div>')}
+  ${R(1,`<h2>${esc(mk(pod[0][0]))} ate your budget</h2>`)}
+  ${R(2,`<div class="mid">${usd(pod[0][1].cost)}</div>`)}
+  ${R(3,`<p class="sub">${Math.round(pod[0][1].cost/T.cost*100)}% of your burn · ${k(pod[0][1].tokens)} tokens.</p>`)}
+  ${R(4, hbars(pod.map(([nm,v])=>[esc(mk(nm)), v.cost, usd(v.cost)])))}`); }
+
+{ const M = C.marathon; if (M && M.hours) S('#0a0f1f','#6366f1','#a5b4fc', `
+  ${R(0,'<div class="eyebrow">Marathon session</div>')}
+  ${R(1,'<h2>Your longest stretch</h2>')}
+  ${R(2,`<div class="huge">${M.hours.toFixed(M.hours<10?1:0)}h</div>`)}
+  ${R(3,`<p class="sub">of hands-on work on <b>${esc(mk(M.project))}</b>, starting ${fmtDay(M.start.slice(0,10))}.</p>`)}
+  ${R(4,`<div class="stats"><div><b>${M.avg_hours.toFixed(1)}h</b><span>avg session</span></div><div><b>${(C.prompts/C.sessions).toFixed(1)}</b><span>prompts / session</span></div><div><b>${C.sessions}</b><span>sessions</span></div></div>`)}`); }
+
+S('#150f06','#eab308','#fde047', `
+  ${R(0,'<div class="eyebrow">Autopilot ratio</div>')}
+  ${R(1,'<h2>For every prompt you typed, Claude made</h2>')}
+  ${R(2,`<div class="huge">${X.tools_per_prompt.toFixed(1)}</div>`)}
+  ${R(3,'<h2 style="margin-top:.3em">tool calls.</h2>')}
+  ${R(4,`<p class="sub">${n(X.tool_calls)} tool calls from ${n(C.prompts)} prompts. ${X.tools_per_prompt>10?'You set the destination; Claude flies the plane.':'Hands on the wheel, mostly.'}</p>`)}`);
+S('#1c0a12','#f43f5e','#fda4af', `
+  ${R(0,'<div class="eyebrow">Toolbelt</div>')}
+  ${R(1,'<h2>What Claude reached for</h2>')}
+  ${R(2, hbars(tools.map(([t,c])=>[t.length>9?t.slice(0,8)+'…':t,c,n(c)])))}
+  ${R(3,`<div class="card"><div class="eyebrow" style="margin-bottom:.4em">Skills & commands</div>${skills.length?skills.map(([s,c])=>`<span class="pill">/${esc(s.split(':').pop())} · ${c}</span>`).join(''):'<span class="sub">None yet — a skill is waiting for you.</span>'}</div>`)}
+  ${R(4,`<div class="card"><div class="eyebrow" style="margin-bottom:.4em">MCP & subagents</div>${C.mcp.slice(0,3).map(([s,c])=>`<span class="pill">${esc(s.replace(/^claude_ai_|^plugin_/,''))} · ${c}</span>`).join('')}${C.agents.map(([s,c])=>`<span class="pill">${esc(s)} · ${c}</span>`).join('')}</div>`)}`);
+
+
+{ const st = C.style, tot_ = Math.max(1, st.typed), sh = st.short/tot_*100, lg = st.long/tot_*100, md = 100-sh-lg;
+S('#0f0a1f','#8b5cf6','#c4b5fd', `
+  ${R(0,'<div class="eyebrow">How you talk to Claude</div>')}
+  ${R(1,`<h2>${st.median_len > 100 ? 'You write briefs, not one-liners' : 'Short and sharp prompts'}</h2>`)}
+  ${R(2,`<div class="stack"><div style="--i:0;--w2:${sh}%;background:#f9a8d4"></div><div style="--i:1;--w2:${md}%;background:#c4b5fd"></div><div style="--i:2;--w2:${lg}%;background:#7dd3fc"></div></div>
+   <div class="legend"><span><i style="background:#f9a8d4"></i>quick (&lt;60 chars) ${Math.round(sh)}%</span><span><i style="background:#c4b5fd"></i>normal ${Math.round(md)}%</span><span><i style="background:#7dd3fc"></i>essays (400+) ${Math.round(lg)}%</span></div>`)}
+  ${R(3,`<div class="stats"><div><b>${n(st.median_len)}</b><span>median chars</span></div><div><b>${n(st.avg_len)}</b><span>avg chars</span></div></div>`)}
+  ${R(4,`<div class="card"><div class="eyebrow" style="margin-bottom:.4em">Manners check</div><span class="pill">${st.please||0} please</span><span class="pill">${st.thanks||0} thanks</span><span class="pill">${st.swears||0} swears</span><span class="pill">${st.interrupts||0} interrupts</span></div>`)}
+  ${R(5,`<p class="sub">${(st.swears||0)===0?'Zero swearing. Saint.':'Claude has seen things.'} Counts are computed locally; nothing leaves your machine.</p>`)}`); }
+
+S('#0a0a22','#6366f1','#a5b4fc', `
+  ${R(0,'<div class="eyebrow">Golden hour</div>')}
+  ${R(1,'<h2>You prompt most around</h2>')}
+  ${R(2,`<div class="huge">${hr(peakHour)}</div>`)}
+  ${R(3, bars(hoursArr, null, Array.from({length:24},(_,h)=>h%6?'':hr(h))))}
+  ${R(4,`<p class="sub">${Math.round(X.night_share*100)}% of your prompts landed between 10pm and 5am.</p>`)}`);
+
+S('#191304','#eab308','#fde047', `
+  ${R(0,'<div class="eyebrow">Peak days</div>')}
+  ${R(1,'<h2>Your biggest day on GitHub</h2>')}
+  ${R(2,`<div class="mid" style="font-size:3em">${fmtDay(G.busiest.date)}</div>`)}
+  ${R(3,`<div class="stats"><div><b>${G.busiest.commits}</b><span>commits</span></div><div><b class="up">+${k(G.busiest.add)}</b><span>added</span></div><div><b class="down">−${k(G.busiest.del)}</b><span>deleted</span></div></div>`)}
+  ${R(4,`<div class="card"><div class="eyebrow" style="margin-bottom:.3em">Priciest Claude day</div><b style="font-size:1.5em">${fmtDay(topDay[0])}</b> · ${usd(topDay[1].cost)}<br><span class="sub">${n(topDay[1].prompts)} prompts</span></div>`)}`);
+
+S('#06150e','#22c55e','#86efac', `
+  ${R(0,'<div class="eyebrow">Vibe-coded share</div>')}
+  ${R(1,'<h2>How much was Claude co-authored?</h2>')}
+  ${R(2,`<div class="ring" style="--p:${Math.round(G.vibe_pct)}"><div>${G.vibe_pct.toFixed(G.vibe_pct<10?1:0)}%</div></div>`)}
+  ${R(3,`<p class="sub"><b>${n(G.vibe_lines)}</b> of your ${n(G.add+G.del)} lines (${G.claude_commits} of ${n(G.commits)} commits) landed in commits with a Claude trailer. ${PY}: <b>${GP.vibe_pct.toFixed(1)}%</b>.</p>`)}
+  ${R(4, hbars(G.top_repos.slice(0,3).map(r=>[esc(rn(r.name)), r.lines])))}
+  <p class="note">Counts only commits Claude Code signed. Work you pasted or hand-edited afterwards isn't tagged.</p>`);
+
+S('#0b0710','#ec4899','#f9a8d4', `
+  ${R(0,'<div class="eyebrow">Your archetype</div>')}
+  ${R(1,`<h1 style="font-size:3.4em;color:var(--accent)">${X.archetype.name}</h1>`)}
+  ${R(2,`<p class="sub" style="font-size:1.15em">${X.archetype.blurb}</p>`)}
+  ${R(3,`<div class="card"><div class="eyebrow" style="margin-bottom:.2em">Your vibe match</div>${hbars(X.arche_ranked.slice(0,4).map(a=>[a.name, a.score, a.score+'%']))}</div>`)}`);
+
+// ---------- share cards: four variants (SVG, exportable as PNG) ----------
+const RND = `'SF Pro Rounded','Avenir Next','Arial Rounded MT Bold','Helvetica Neue',Arial,sans-serif`;
+const MONO = `ui-monospace,'SF Mono',Menlo,Consolas,monospace`;
+const Tx = (x, y, s, size, o={}) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w||600}" font-family="${o.f||RND}" fill="${o.fill||'#fff'}" text-anchor="${o.a||'start'}"${o.ls!==undefined?` letter-spacing="${o.ls}"`:''}${o.op?` opacity="${o.op}"`:''}${o.stroke?` stroke="${o.stroke}" stroke-width="${o.sw||4}" stroke-linejoin="round"`:''}>${esc(s)}</text>`;
+const fitFs = (str, maxW, max) => Math.min(max, maxW / (str.replace(/,/g,'').length*.62 + (str.match(/,/g)||[]).length*.3));
+const glowDefs = (p, b) => b.map((v,i)=>`<radialGradient id="${p}g${i}" cx="${v[0]}" cy="${v[1]}" r="${v[2]}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${v[3]}" stop-opacity="${v[4]}"/><stop offset="1" stop-color="${v[3]}" stop-opacity="0"/></radialGradient>`).join('');
+const glowRects = (p, W, H, n) => Array.from({length:n},(_,i)=>`<rect width="${W}" height="${H}" fill="url(#${p}g${i})"/>`).join('');
+const iconG = (kind, x, y, size, col, sw=2.2) => `<g transform="translate(${x},${y}) scale(${size/24})" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[kind]||ICON.new}"/></g>`;
+const KIND = {grow:['feat','levelled up'], new:['feat','picked up'], gone:['chore','dropped'], first:['feat','shipped'], poly:['refactor',''], focus:['refactor','']};
+const msgLine = ins => { const [pre, verb] = KIND[ins.icon] || ['feat','']; return [pre, `${verb ? verb+' ' : ''}${ins.title}`]; };
+const stackBar = (x, y, w, h, gap, colorFn, items) => { let cx = x, o = ''; const tot = items.reduce((a,l)=>a+l.p,0);
+  items.forEach(l => { const lw = Math.max(h, (w - gap*(items.length-1)) * l.p/tot); o += `<rect x="${cx}" y="${y}" width="${lw}" height="${h}" rx="${h/2}" fill="${colorFn(l)}"/>`; cx += lw + gap; }); return o; };
+const LANGS = () => topLangs.map(l => ({n:l[0], p:l[1]/langTotal, c:lc(l[0])}));
+const archeScore = () => X.arche_ranked[0].score;
+const svgWrap = (W, H, inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${inner}</svg>`;
+
+// ===== 1. Aurora: glass tiles over aurora glow =====
+function cardAurora(W, H) {
+  const c = H < 1500, M = 64, CWd = W - M*2, g = 22, p = 'au';
+  const defs = glowDefs(p, [[W*.95,H*.02,820,'#7c3aed',.85],[W*.02,H*.97,780,'#10b981',.55],[W*.98,H*.58,560,'#ec4899',.4]])
+    + `<linearGradient id="${p}n" x1="0" x2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".5" stop-color="#c4b5fd"/><stop offset="1" stop-color="#f9a8d4"/></linearGradient>
+       <linearGradient id="${p}b" x1="0" x2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
+       <linearGradient id="${p}gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+       <linearGradient id="${p}ed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".32"/></linearGradient>
+       <linearGradient id="${p}pk" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>`;
+  let o = `<defs>${defs}</defs><rect width="${W}" height="${H}" fill="#07050d"/>` + glowRects(p, W, H, 3);
+  const tile = (x, y, w, h, r, tint, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill||`url(#${p}gl)`}"/>` + (tint ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${tint}" opacity=".16"/>` : '') + `<rect x="${x+.75}" y="${y+.75}" width="${w-1.5}" height="${h-1.5}" rx="${r}" fill="none" stroke="url(#${p}ed)" stroke-width="1.5"/>`;
+  const pill = (x, y, txt, col, fillc) => { const w = txt.length*23 + 56; return `<rect x="${x}" y="${y}" width="${w}" height="64" rx="32" fill="${fillc}"/>` + Tx(x+28, y+43, txt, 32, {w:800, fill:col}) + '|' + w; };
+  // header
+  o += `<circle cx="${M+18}" cy="${c?78:96}" r="18" fill="url(#${p}n)"/>` + Tx(M+52, c?90:108, 'Claude Code Shipped', 34, {w:800}) + Tx(W-M, c?90:108, '@'+D.login, 28, {a:'end', op:.7});
+  // hero
+  const ns = n(G.add+G.del), fs = fitFs(ns, 880, c?240:260), ny = c?330:400;
+  o += Tx(M, ny-fs*.78, `In ${Y} you changed`, 38, {op:.75}) + Tx(M-6, ny, ns, fs, {w:900, fill:`url(#${p}n)`, ls:-fs*.04});
+  const pc = pct(G.add+G.del, GP.add+GP.del), sy = ny + 58;
+  o += Tx(M, sy, 'lines of code', 40, {w:700}) + (pc===null?'':Tx(W-M, sy, `${pc>=0?'▲':'▼'} ${Math.abs(pc)}% vs ${PY}`, 36, {a:'end', w:800, fill:pc>=0?'#86efac':'#fca5a5'}));
+  // add / delete pills
+  const py = sy + 36; let t1 = `+${n(G.add)} added`, t2 = `−${n(G.del)} deleted`, w1 = t1.length*23+56;
+  o += `<rect x="${M}" y="${py}" width="${w1}" height="64" rx="32" fill="rgba(110,231,183,.16)" stroke="rgba(110,231,183,.5)"/>` + Tx(M+28, py+43, t1, 32, {w:800, fill:'#86efac'})
+     + `<rect x="${M+w1+16}" y="${py}" width="${t2.length*23+56}" height="64" rx="32" fill="rgba(251,113,133,.16)" stroke="rgba(251,113,133,.5)"/>` + Tx(M+w1+44, py+43, t2, 32, {w:800, fill:'#fda4af'});
+  let y = py + 64 + 34;
+  const rowH = c ? [275, 225, 195] : [290, 240, 200, 190, 160];
+  // row 1: burn + stacked
+  { const h = rowH[0], aw = CWd*.56, bw = CWd - aw - g, sh = (h-g)/2;
+    o += tile(M, y, aw, h, 60, '#fb923c') + Tx(M+36, y+56, 'Burn rate', 30, {op:.7}) + Tx(M+34, y+h*.66, usd(T.cost), Math.min(h*.4, aw*.26), {w:900, fill:`url(#${p}b)`, ls:-4}) + Tx(M+36, y+h-34, `${k(T.tokens)} tokens, ${usd(savings)} saved by cache`, 24, {op:.6});
+    o += tile(M+aw+g, y, bw, sh, 30, '#fda4af') + Tx(M+aw+g+28, y+sh*.32, 'Commits', 26, {op:.7}) + Tx(M+aw+g+26, y+sh-20, n(G.commits), Math.min(62, sh*.42), {w:900, ls:-2}) + Tx(M+aw+g+bw-26, y+sh-28, `${G.repos} repos`, 24, {a:'end', op:.55});
+    o += tile(M+aw+g, y+sh+g, bw, sh, 30, '#f0abfc') + Tx(M+aw+g+28, y+sh+g+sh*.32, `Days over ${n(D.vibe)} lines`, 24, {op:.7}) + Tx(M+aw+g+26, y+h-20, String(G.vibe_days), Math.min(62, sh*.42), {w:900, ls:-2}) + Tx(M+aw+g+bw-26, y+h-28, `${PY}: ${GP.vibe_days}`, 24, {a:'end', op:.55});
+    y += h + g; }
+  // row 2: stack
+  { const h = rowH[1], L = LANGS();
+    o += tile(M, y, CWd, h, 44, '#60a5fa') + Tx(M+40, y+60, 'Your stack', 30, {op:.7}) + Tx(W-M-40, y+60, `${L[0].n} ${Math.round(L[0].p*100)}%`, 30, {a:'end', w:800, fill:L[0].c});
+    o += stackBar(M+40, y+84, CWd-80, 30, 5, l => l.c, L.slice(0,6));
+    L.slice(0,4).forEach((l,i) => { const lx = M+40 + (i%2)*(CWd/2-20), ly = y+h-70+ (Math.floor(i/2)*0) + (i>=2?0:0); });
+    L.slice(0,4).forEach((l,i) => { const lx = M+40 + (i%2)*((CWd-80)/2), ly = y+152 + Math.floor(i/2)*44; o += `<circle cx="${lx+9}" cy="${ly-10}" r="9" fill="${l.c}"/>` + Tx(lx+28, ly, l.n, 28, {w:700}) + Tx(lx+28+l.n.length*19+14, ly, Math.round(l.p*100)+'%', 28, {op:.55}); });
+    y += h + g; }
+  // row 3: heat (story)
+  if (!c) { const h = rowH[2], wk = D.cal[Y], lv = lvlFn(wk), st = (CWd-80)/wk.length, cols = ['rgba(255,255,255,.08)','rgba(110,231,183,.35)','rgba(110,231,183,.6)','rgba(110,231,183,.85)','#6ee7b7'];
+    o += tile(M, y, CWd, h, 44, '#34d399') + Tx(M+40, y+56, `${n(D.contrib[Y].contributionCalendar.totalContributions)} contributions`, 30, {op:.75});
+    wk.forEach((col,wi)=>col.forEach((v,di)=>{ o += `<rect x="${M+40+wi*st}" y="${y+78+di*(st)}" width="${st-3.5}" height="${st-3.5}" rx="3.5" fill="${cols[lv(v)]}"/>`; }));
+    y += h + g; }
+  // row 4: archetype + peak hour
+  { const h = rowH[c?2:3], aw = CWd*.62, bw = CWd-aw-g, nm = X.archetype.name;
+    o += tile(M, y, aw, h, 52, null, `url(#${p}pk)`) + Tx(M+36, y+54, 'Your archetype', 28, {op:.85}) + Tx(M+34, y+h*.62, nm, Math.min(h*.3, (aw-60)/(nm.length*.56)), {w:900, ls:-1.5}) + Tx(M+36, y+h-30, `${archeScore()}% match`, 28, {w:700, op:.85});
+    o += tile(M+aw+g, y, bw, h, 52, '#a5b4fc') + Tx(M+aw+g+30, y+54, 'Peak hour', 28, {op:.7}) + Tx(M+aw+g+28, y+h*.62, hr(peakHour), Math.min(h*.38, bw*.34), {w:900, ls:-2}) + Tx(M+aw+g+30, y+h-26, `${Math.round(X.night_share*100)}% after 10pm`, 22, {op:.55});
+    y += h + g; }
+  // row 5: insight chips
+  if (!c) { const h = rowH[4], w = (CWd-g*2)/3;
+    INS.forEach((ins,i) => { const x = M + i*(w+g), col = ins.lang ? lc(ins.lang) : '#e9d5ff';
+      o += tile(x, y, w, h, 40, col) + iconG(ins.icon, x+26, y+24, 38, col) + Tx(x+76, y+52, ins.kicker, 22, {w:700, fill:col}) + Tx(x+26, y+h*.78, ins.title, Math.min(36, (w-44)/(ins.title.length*.6)), {w:900}); }); }
+  o += Tx(W/2, H-36, 'Claude Code Shipped, built locally from gh and ~/.claude', 22, {a:'middle', op:.38});
+  return svgWrap(W, H, o);
+}
+
+// ===== 2. Ticket: a year pass with a route, perforation and barcode =====
+function cardTicket(W, H) {
+  const c = H < 1500, p = 'tk', INK = '#1B1035', VI = '#6D28D9', tx0 = 60, ty0 = c ? 56 : 90, tw = W - 120, th = H - ty0*2 - (c?0:6);
+  const px = tx0 + 56, pw = tw - 112, sp = c ? .92 : 1.16, notchY = ty0 + th*(c?.715:.605);
+  let o = `<defs>${glowDefs(p,[[W*.05,H*.03,900,'#7c3aed',.75],[W*.98,H*.98,900,'#ec4899',.55]])}
+    <mask id="${p}m"><rect width="${W}" height="${H}" fill="#fff"/><circle cx="${tx0}" cy="${notchY}" r="38" fill="#000"/><circle cx="${tx0+tw}" cy="${notchY}" r="38" fill="#000"/></mask>
+    <filter id="${p}s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="28" stdDeviation="34" flood-color="#000" flood-opacity=".55"/></filter></defs>
+    <rect width="${W}" height="${H}" fill="#08050f"/>` + glowRects(p, W, H, 2);
+  o += `<g filter="url(#${p}s)"><rect x="${tx0}" y="${ty0}" width="${tw}" height="${th}" rx="56" fill="#F3EEFF" mask="url(#${p}m)"/></g>`;
+  let y = ty0 + 92*sp;
+  o += `<circle cx="${px+16}" cy="${y-12}" r="16" fill="${VI}"/>` + Tx(px+44, y, 'Claude Code Shipped', 38, {w:900, fill:INK}) + Tx(px+pw, y, 'Year pass', 30, {a:'end', w:700, fill:VI});
+  // route
+  y += 150*sp; const yf = c ? 112 : 126, yw = 4*yf*.64;
+  o += Tx(px, y, String(D.year-1), yf, {w:900, fill:INK, op:.28, ls:-3}) + Tx(px+pw, y, Y, yf, {w:900, fill:INK, a:'end', ls:-3});
+  const lx1 = px + yw + 26, lx2 = px + pw - yw - 26, ly = y - yf*.34;
+  o += `<line x1="${lx1}" y1="${ly}" x2="${lx2-14}" y2="${ly}" stroke="${INK}" stroke-opacity=".4" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/><path d="M${lx2-20} ${ly-14}L${lx2} ${ly}L${lx2-20} ${ly+14}" fill="none" stroke="${VI}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${lx1-8}" cy="${ly}" r="8" fill="none" stroke="${INK}" stroke-opacity=".5" stroke-width="4"/>`;
+  y += 52;
+  o += Tx(px, y, n(GP.add+GP.del)+' lines', 32, {fill:INK, op:.55}) + Tx(px+pw, y, n(G.add+G.del)+' lines', 36, {a:'end', w:900, fill:INK});
+  const pc = pct(G.add+G.del, GP.add+GP.del);
+  if (pc !== null) { y += 40*sp; const t = `${pc>=0?'▲':'▼'} ${Math.abs(pc)}% ${pc>=0?'more':'fewer'} lines than ${PY}`, w = t.length*20+56;
+    o += `<rect x="${px+pw/2-w/2}" y="${y}" width="${w}" height="58" rx="29" fill="${pc>=0?'#CDF5E0':'#FBD5DA'}"/>` + Tx(px+pw/2, y+39, t, 28, {a:'middle', w:800, fill:pc>=0?'#0B7A4B':'#B4233C'}); y += 58; }
+  // passenger + seat
+  y += 66*sp; const hw = pw/2;
+  o += Tx(px, y, 'Passenger', 26, {fill:INK, op:.5}) + Tx(px+hw, y, 'Seat', 26, {fill:INK, op:.5});
+  o += Tx(px, y+50, '@'+D.login, Math.min(44, (hw-20)/(D.login.length*.62+1)), {w:900, fill:INK}) + Tx(px+hw, y+50, X.archetype.name, Math.min(44, (hw)/(X.archetype.name.length*.6)), {w:900, fill:VI});
+  y += 70*sp + 26;
+  // fields
+  const F = [['Commits', n(G.commits)], [`Days over ${n(D.vibe)}`, String(G.vibe_days)], ['Best streak', G.longest_streak+' days'], ['Burn rate', usd(T.cost)], ['Cache saved', usd(savings)], ['Peak hour', hr(peakHour)]];
+  o += `<line x1="${px}" y1="${y}" x2="${px+pw}" y2="${y}" stroke="${INK}" stroke-opacity=".12" stroke-width="3"/>`; y += 24*sp;
+  F.forEach((f,i) => { const cx = px + (i%3)*(pw/3), ry = y + Math.floor(i/3)*(104*sp);
+    o += Tx(cx, ry+28, f[0], 25, {fill:INK, op:.5}) + Tx(cx, ry+84, f[1], Math.min(58, (pw/3-14)/(f[1].length*.6)), {w:900, fill:INK, ls:-1}); });
+  y += 2*104*sp + 6;
+  // languages
+  const L = LANGS(); o += stackBar(px, y, pw, 26, 4, l => l.c, L.slice(0,6));
+  L.slice(0,4).forEach((l,i) => { const lx = px + (i%2)*hw, ly = y + 78 + Math.floor(i/2)*44; o += `<circle cx="${lx+9}" cy="${ly-10}" r="9" fill="${l.c}"/>` + Tx(lx+28, ly, l.n, 27, {w:700, fill:INK}) + Tx(lx+28+l.n.length*18+12, ly, Math.round(l.p*100)+'%', 27, {fill:INK, op:.5}); });
+  // perforation
+  o += `<line x1="${tx0+50}" y1="${notchY}" x2="${tx0+tw-50}" y2="${notchY}" stroke="${INK}" stroke-opacity=".35" stroke-width="4" stroke-dasharray="3 14" stroke-linecap="round"/>`;
+  // stub: insights as ledger rows
+  let sy = notchY + 62;
+  INS.forEach((ins,i) => { const col = ins.lang ? lc(ins.lang) : VI, ry = sy + i*(c?54:60); o += iconG(ins.icon, px, ry-26, 34, INK, 2.4) + Tx(px+50, ry, ins.kicker, 27, {fill:INK, op:.55}) + Tx(px+pw, ry, ins.title, 34, {a:'end', w:900, fill:INK}); });
+  // barcode from the numbers
+  const code = `${G.add}${G.del}${G.commits}${Math.round(T.cost)}${D.year}`, by = sy + 3*(c?54:60) + 18, bh = c ? 64 : 130; let bx = px, i = 0;
+  while (bx < px+pw-6) { const d = +code[i % code.length] + 1, w = 2 + (d % 4)*2; o += `<rect x="${bx}" y="${by}" width="${w}" height="${bh}" fill="${INK}"/>`; bx += w + 3 + ((d*7+i) % 3)*2; i++; }
+  o += Tx(px, by+bh+34, `CCS-${D.year}-${String(G.commits).padStart(4,'0')}-${String(Math.round(T.cost)).padStart(4,'0')}`, 22, {f:MONO, fill:INK, op:.5});
+  return svgWrap(W, H, o);
+}
+
+// ===== 3. Poster: full-bleed gradient with giant type =====
+function cardPoster(W, H) {
+  const c = H < 1500, p = 'ps', M = 64, CWd = W - M*2;
+  let o = `<defs>${glowDefs(p,[[W*.1,H*.08,1000,'#ff2d95',.95],[W*.98,H*.42,900,'#ff8a1f',.85],[W*.1,H*.95,950,'#7c3aed',.95],[W*.9,H*.98,600,'#2563eb',.6]])}</defs><rect width="${W}" height="${H}" fill="#1a0836"/>` + glowRects(p, W, H, 4);
+  o += Tx(M, 110, 'Claude Code Shipped', 38, {w:800}) + Tx(W-M, 110, '@'+D.login, 28, {a:'end', op:.8});
+  const big = k(G.add+G.del).replace('.0',''), fs = fitFs(big+'.', 980, c?400:470);
+  let y = (c?150:190) + fs*.8;
+  o += Tx(M-10, y, big, fs, {w:900, ls:-fs*.05});
+  y += (c?190:240); o += Tx(M-4, y, 'lines', c?250:300, {w:900, fill:'none', stroke:'#fff', sw:6, ls:-6});
+  y += (c?100:120); o += Tx(M, y, `shipped in ${Y}.`, c?80:96, {w:800});
+  const pc = pct(G.add+G.del, GP.add+GP.del);
+  if (pc !== null) o += Tx(M, y+58, `${pc>=0?'▲':'▼'} ${Math.abs(pc)}% vs ${PY}, +${n(G.add)} −${n(G.del)}`, 32, {op:.85});
+  // three stats
+  y += c?130:200; const S = [[n(G.commits),'commits'], [String(G.vibe_days), `days over ${n(D.vibe)} lines`], [usd(T.cost), 'burn rate']], cw = CWd/3;
+  S.forEach((s,i) => { const x = M + i*cw; o += `<line x1="${x}" y1="${y-6}" x2="${x+cw-30}" y2="${y-6}" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>` + Tx(x, y+(c?84:100), s[0], Math.min(c?84:116, (cw-30)/(s[0].length*.62)), {w:900, ls:-2}) + Tx(x, y+(c?128:150), s[1], 26, {op:.8}); });
+  // sticker
+  y += c?210:330; const nm = X.archetype.name, sw = nm.length*34+96, sx = M, sh = 130;
+  o += `<g transform="rotate(-4 ${sx+sw/2} ${y})"><rect x="${sx}" y="${y-sh/2}" width="${sw}" height="${sh}" rx="65" fill="#fff"/>` + Tx(sx+sw/2, y+10, nm, 58, {w:900, fill:'#1a0836', a:'middle', ls:-1}) + Tx(sx+sw/2, y+46, `${archeScore()}% match`, 24, {a:'middle', fill:'#7c3aed', w:800}) + `</g>`;
+  // insight line
+  const ins0 = INS[0]; if (ins0 && !c) { const [pre, msg] = msgLine(ins0); o += Tx(M, y+150, `${pre}: ${msg}`, 36, {f:MONO, w:600, op:.95}); }
+  // language band, full bleed
+  const bandH = c ? 150 : 200, by = H - bandH, L = LANGS().slice(0,6), tot = L.reduce((a,l)=>a+l.p,0); let bx = 0;
+  L.forEach((l,i) => { const w = W*l.p/tot; o += `<rect x="${bx}" y="${by}" width="${w+1}" height="${bandH}" fill="${l.c}"/>`; if (w > 150) o += Tx(bx+24, by+54, l.n, 32, {w:900, fill:'#14061f'}) + Tx(bx+24, by+98, Math.round(l.p*100)+'%', 40, {w:900, fill:'#14061f', op:.75}); bx += w; });
+  o += Tx(W/2, by-28, 'what you wrote it in', 24, {a:'middle', op:.7});
+  return svgWrap(W, H, o);
+}
+
+// ===== 4. Terminal: the year as shell output =====
+function cardTerminal(W, H) {
+  const c = H < 1500, p = 'tm', wx = 52, wy = c ? 56 : 80, ww = W - 104, wh = H - wy*2, fs = 32, cw = fs*.602, px = wx + 48, step = c ? 55 : 53;
+  const MINT = '#6ee7b7', VIO = '#c4b5fd', PINK = '#f9a8d4', GRAY = 'rgba(255,255,255,.5)', RED = '#fb7185', AMB = '#fcd34d';
+  let o = `<defs>${glowDefs(p,[[W*.9,H*.05,900,'#7c3aed',.8],[W*.05,H*.95,850,'#10b981',.5],[W*.95,H*.6,500,'#ec4899',.35]])}</defs><rect width="${W}" height="${H}" fill="#06040c"/>` + glowRects(p, W, H, 3);
+  o += `<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="34" fill="#0c0916" fill-opacity=".9" stroke="rgba(255,255,255,.18)" stroke-width="2"/><line x1="${wx}" y1="${wy+78}" x2="${wx+ww}" y2="${wy+78}" stroke="rgba(255,255,255,.1)" stroke-width="2"/>`;
+  ['#ff5f57','#febc2e','#28c840'].forEach((cl,i) => o += `<circle cx="${wx+44+i*38}" cy="${wy+39}" r="12" fill="${cl}"/>`);
+  o += Tx(wx+ww/2, wy+50, `shipped ${Y}, zsh`, 26, {f:MONO, a:'middle', op:.5});
+  let y = wy + 78 + 64; const L = (txt, col, o2={}) => Tx(px, y, txt, fs, {f:MONO, fill:col||'#fff', w:o2.w||500, op:o2.op});
+  const kv = (key, val, extra) => { o += Tx(px, y, key.padEnd(9), fs, {f:MONO, fill:GRAY}) + Tx(px+9*cw, y, val, fs, {f:MONO, w:800}) + (extra ? Tx(px+(9+val.length+2)*cw, y, extra, fs, {f:MONO, fill:GRAY}) : ''); y += step; };
+  o += Tx(px, y, '$', fs, {f:MONO, fill:MINT, w:800}) + Tx(px+2*cw, y, 'shipped', fs, {f:MONO, w:800}) + Tx(px+10*cw, y, `--year ${Y}`, fs, {f:MONO, fill:VIO}) ; y += step;
+  o += Tx(px, y, 'reading gh and ~/.claude ... done', fs-4, {f:MONO, fill:GRAY}); y += step*1.25;
+  kv('lines', n(G.add+G.del), pct(G.add+G.del, GP.add+GP.del)===null?'':`${deltaTxt(G.add+G.del, GP.add+GP.del)}`);
+  const bw = ww - 96 - 11*cw - 160, mx = Math.max(G.add, G.del, 1);
+  o += Tx(px, y, '  +', fs, {f:MONO, fill:MINT, w:800}) + `<rect x="${px+4*cw}" y="${y-fs*.75}" width="${bw*G.add/mx}" height="${fs*.8}" rx="6" fill="${MINT}"/>` + Tx(px+4*cw+bw+16, y, k(G.add), fs-4, {f:MONO, fill:MINT}); y += step;
+  o += Tx(px, y, '  −', fs, {f:MONO, fill:RED, w:800}) + `<rect x="${px+4*cw}" y="${y-fs*.75}" width="${Math.max(10, bw*G.del/mx)}" height="${fs*.8}" rx="6" fill="${RED}"/>` + Tx(px+4*cw+Math.max(10,bw*G.del/mx)+16, y, k(G.del), fs-4, {f:MONO, fill:RED}); y += step*1.25;
+  kv('commits', n(G.commits), `in ${G.repos} repos`);
+  kv('big days', String(G.vibe_days), `${n(D.vibe)}+ lines, ${PY}: ${GP.vibe_days}`);
+  if (!c) kv('streak', G.longest_streak+' days', `${G.active_days} active days`);
+  kv('burn', usd(T.cost), `${usd(savings)} saved`);
+  if (!c) kv('peak', hr(peakHour), `${Math.round(X.night_share*100)}% after 10pm`);
+  y += step*.3; o += Tx(px, y, 'stack', fs, {f:MONO, fill:GRAY}); y += step;
+  const Ls = LANGS().slice(0, c?4:5), lbw = ww - 96 - 14*cw - 90, mxl = Ls[0].p;
+  Ls.forEach(l => { o += Tx(px, y, l.n.slice(0,12), fs-2, {f:MONO}) + `<rect x="${px+13*cw}" y="${y-fs*.72}" width="${lbw*l.p/mxl}" height="${fs*.76}" rx="6" fill="${l.c}"/>` + Tx(px+13*cw+lbw*l.p/mxl+14, y, Math.round(l.p*100)+'%', fs-4, {f:MONO, fill:GRAY}); y += step*.92; });
+  if (!c) { y += step*.45; const wk = D.cal[Y], lv = lvlFn(wk), mm = calMonths(wk, D.year), cs = (ww-96)/31, ch = 21, cols = ['rgba(255,255,255,.09)','rgba(110,231,183,.35)','rgba(110,231,183,.6)','rgba(110,231,183,.85)',MINT];
+    mm.forEach((row,mi) => row.forEach((v,di) => { if (v === null) return; o += `<rect x="${px+di*cs}" y="${y+mi*ch}" width="${cs-4}" height="${ch-4}" rx="3.5" fill="${cols[lv(v)]}"/>`; })); y += 12*ch + step*.9; }
+  else y += step*.3;
+  INS.slice(0,3).forEach((ins,i) => { const [pre, msg] = msgLine(ins), col = pre==='feat'?MINT:pre==='chore'?RED:VIO; o += Tx(px, y, pre+':', fs-2, {f:MONO, fill:col, w:800}) + Tx(px+(pre.length+2)*(fs-2)*.602, y, msg.slice(0, 40-pre.length), fs-2, {f:MONO}); y += step*.92; });
+  y += step*.4; const nm = X.archetype.name;
+  o += Tx(px, y, 'you are', fs, {f:MONO, fill:GRAY}) + `<rect x="${px+9*cw-12}" y="${y-fs*.9}" width="${(nm.length+6)*cw+24}" height="${fs*1.3}" rx="12" fill="url(#${p}g2)" opacity="0"/><rect x="${px+9*cw-14}" y="${y-fs*.92}" width="${nm.length*cw+(archeScore()+'% ').length*cw+34}" height="${fs*1.3}" rx="12" fill="${PINK}"/>` + Tx(px+9*cw, y, nm, fs, {f:MONO, fill:'#1a0836', w:800}) + Tx(px+9*cw+(nm.length+1)*cw+4, y, archeScore()+'%', fs, {f:MONO, fill:'#1a0836', w:800});
+  y += step*1.2; o += Tx(px, y, '$', fs, {f:MONO, fill:MINT, w:800}) + `<rect x="${px+2*cw}" y="${y-fs*.8}" width="${cw*.9}" height="${fs*.95}" fill="#fff" opacity=".85"/>`;
+  return svgWrap(W, H, o);
+}
+
+const CARDS = {aurora:['Aurora', cardAurora], ticket:['Ticket', cardTicket], poster:['Poster', cardPoster], terminal:['Terminal', cardTerminal]};
+let cardVariant = 'aurora';
+const cardSVG = (W, H, v) => CARDS[v || cardVariant][1](W, H);
+
+S('#09090d','#a855f7','#fff', '', {final:true});
+
+// ---------- engine ----------
+const phone = document.getElementById('phone'), scr = document.getElementById('screens'), prog = document.getElementById('progress');
+slides.forEach((s, i) => {
+  const el = document.createElement('section'); el.className = 'screen' + (s.final ? ' final' : '');
+  el.style.cssText = `--bg:${s.bg};--glow:${s.glow};--accent:${s.accent}`;
+  el.innerHTML = `<div class="blob b1"></div><div class="blob b2"></div><div class="grain"></div>` + s.html;
+  scr.appendChild(el); prog.appendChild(document.createElement('i')).onclick = e => { e.stopPropagation(); go(i); };
+});
+const els = [...scr.children], bars_ = [...prog.children];
+// final slide
+(() => { const f = els[els.length-1];
+  f.insertAdjacentHTML('beforeend', `<div class="btns vchips">${Object.entries(CARDS).map(([k_,v])=>`<button class="${k_===cardVariant?'':'alt'}" data-v="${k_}">${v[0]}</button>`).join('')}</div><div id="cardwrap" style="width:100%;display:grid;place-items:center">${cardSVG(1080,1920)}</div><div class="btns"><button data-f="story">Story 9:16</button><button class="alt" data-f="feed">Feed 4:5</button><button class="alt" id="share">Share</button></div>`);
+  const wrap = f.querySelector('#cardwrap');
+  f.querySelectorAll('[data-v]').forEach(b => b.onclick = e => { e.stopPropagation(); cardVariant = b.dataset.v; wrap.innerHTML = cardSVG(1080,1920); f.querySelectorAll('[data-v]').forEach(x => x.className = x === b ? '' : 'alt'); });
+  const dl = (fmt, share) => { const [W,H] = fmt==='story'?[1080,1920]:[1080,1350], svg = cardSVG(W,H), img = new Image();
+    img.onload = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(img,0,0);
+      cv.toBlob(b => { const name = `claude-code-shipped-${Y}-${cardVariant}-${fmt}.png`; if (share && navigator.canShare && navigator.canShare({files:[new File([b],name,{type:'image/png'})]})) navigator.share({files:[new File([b],name,{type:'image/png'})]});
+        else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); } }); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
+  f.querySelectorAll('[data-f]').forEach(b => b.onclick = e => { e.stopPropagation(); dl(b.dataset.f); });
+  f.querySelector('#share').onclick = e => { e.stopPropagation(); dl('story', true); };
+})();
+let cur = -1, hold = false;
+function countUp(el) { const to = +el.dataset.count, u = el.dataset.fmt === 'usd', t0 = performance.now();
+  (function f(now){ const p = Math.min(1,(now-t0)/1300), v = to*(1-Math.pow(1-p,4)); el.textContent = u ? '$'+Math.round(v).toLocaleString() : Math.round(v).toLocaleString(); if (p<1) requestAnimationFrame(f); })(t0); }
+function go(i) {
+  if (i < 0 || i >= els.length) return;
+  cur = i; els.forEach((e, j) => e.classList.toggle('on', j === i));
+  bars_.forEach((b, j) => { b.className = j < i ? 'done' : ''; if (j === i) { void b.offsetWidth; b.className = 'cur'; } });
+  document.documentElement.style.setProperty('--glow', slides[i].glow); document.body.style.setProperty('--glow', slides[i].glow);
+  els[i].querySelectorAll('[data-count]').forEach(countUp);
+  clearTimeout(go.t); if (!slides[i].final) go.t = setTimeout(() => !hold && go(cur+1), 7000);
+  if (location.hash !== '#'+i) history.replaceState(null,'','#'+i);
+}
+phone.addEventListener('click', e => { if (e.target.closest('button')) return; const r = phone.getBoundingClientRect(); go(e.clientX - r.left < r.width*.3 ? cur-1 : cur+1); });
+let sx = null; phone.addEventListener('pointerdown', e => { sx = e.clientX; hold = true; phone.classList.add('paused'); });
+addEventListener('pointerup', e => { hold = false; phone.classList.remove('paused'); clearTimeout(go.t); if (cur < els.length-1) go.t = setTimeout(() => go(cur+1), 7000); });
+addEventListener('keydown', e => {
+  if (['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)) { e.preventDefault(); go(cur+1); }
+  if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); go(cur-1); }
+  if (e.key.toLowerCase() === 'p') location.search = blur ? '' : '?blur';
+});
+go(Math.min(els.length-1, Math.max(0, +location.hash.slice(1) || 0)));
+</script>
+</body>
+</html>
