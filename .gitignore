@@ -1,5 +1,6 @@
 /out
 /data
-/code-shipped-*
+/claude-code-shipped-*
 .DS_Store
 __pycache__/
+/.claude

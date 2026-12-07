@@ -20,10 +20,10 @@ Everything runs on the user's machine. The output is one HTML file with no netwo
 2. **Pick the year.** Use the year in `$ARGUMENTS` if given, otherwise the current year. The recap compares it with the year before.
 3. **Run the pipeline** from the user's current directory:
    ```sh
-   python3 "${CLAUDE_SKILL_DIR}/scripts/run.py" --year <year>
+   python3 <path-to-this-skill-folder>/scripts/run.py --year <year>
    ```
-   If `CLAUDE_SKILL_DIR` is not set, use the directory containing this SKILL.md. Output goes to `./claude-code-shipped-<year>/` (`shipped.html` plus `data/`). The first run fetches per-commit file details and can take several minutes for many repos; later runs reuse `data/commit_cache.json`. Use a long timeout or run it in the background.
-4. **Report what you found.** Read `code-shipped-<year>/data/stats.json` and give the user a short summary: lines shipped and change vs last year, big-ship days, top languages, burn rate, archetype, and the top personalised insight. Then tell them the file path.
+   `<path-to-this-skill-folder>` is the directory that contains this SKILL.md (Claude Code also exposes it as `${CLAUDE_SKILL_DIR}`). The script works the same under any agent harness. Output goes to `./claude-code-shipped-<year>/` (`shipped.html` plus `data/`). The first run fetches per-commit file details and can take several minutes for many repos; later runs reuse `data/commit_cache.json`. Use a long timeout or run it in the background.
+4. **Report what you found.** Read `claude-code-shipped-<year>/data/stats.json` and give the user a short summary: lines shipped and change vs last year, big-ship days, top languages, burn rate, archetype, and the top personalised insight. Then tell them the file path.
 5. **Mention how to share.** On the last screen they can choose a card style (Aurora, Ticket, Poster, Terminal) and export a Story 9:16 or Feed 4:5 PNG. Pressing `P` in the story masks private repo and project names.
 
 ## Options
@@ -39,6 +39,7 @@ Everything runs on the user's machine. The output is one HTML file with no netwo
 
 ## Caveats to tell the user
 
+- **Only Claude Code logs are read** (`~/.claude/projects`, override with `--claude-root`). If there are none, for example when running under another harness, the Claude-only screens are hidden and the GitHub recap still works in full.
 - **Claude Code data only goes back as far as the local logs.** Claude Code deletes old logs, so a recap may cover only part of the year. The story says so.
 - **Dollar figures are estimates**: token counts priced at published list prices, not what the user actually paid (subscriptions differ).
 - **"Vibe-coded" counts only commits with a Claude co-author trailer**, so it is a lower bound.

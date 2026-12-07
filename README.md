@@ -50,11 +50,19 @@ Everything runs on your machine. The result is a single HTML file.
 git clone https://github.com/Shivansh12t/claude-code-shipped ~/.claude/skills/claude-code-shipped
 ```
 
+### Other agents (GitHub Copilot, Codex, Cursor, Gemini CLI and more)
+
+`SKILL.md` follows the open Agent Skills format, so any agent that loads skills can use it. Clone the repo into that agent's skills folder (for example `.github/skills/claude-code-shipped` for Copilot; check your agent's docs for the exact path) and ask it to run the skill. The folder name must match the skill name, `claude-code-shipped`.
+
+You don't need an agent at all: `python3 scripts/run.py --year 2026` does everything.
+
+The GitHub half works anywhere. The Claude half reads Claude Code's logs only; if they aren't on the machine, those screens are skipped and you get the GitHub recap.
+
 ### Prerequisites
 
 - Python 3.9 or newer
 - [GitHub CLI](https://cli.github.com) logged in: `gh auth login`
-- Claude Code with some local history in `~/.claude/projects`
+- Optional: Claude Code history in `~/.claude/projects` for the spend and usage screens
 
 ## Usage
 

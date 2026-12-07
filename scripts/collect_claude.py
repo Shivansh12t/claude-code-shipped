@@ -188,7 +188,7 @@ def main():
     evs = collections.defaultdict(list)
     for sid, s_ in sessions.items():
         pass
-    tot = collections.Counter()
+    tot = collections.Counter({k: 0 for k in ('cost', 'tokens', 'out', 'msgs', 'cread', 'nocache_cost')})
     for v in by_model.values():
         tot.update(v)
     out = {

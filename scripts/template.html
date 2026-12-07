@@ -222,6 +222,7 @@ if (G.gap.days > 0) S('#0b1018','#06b6d4','#67e8f9', `
   ${R(4,`<p class="sub">${fmtDay(G.gap.from)} → ${fmtDay(G.gap.to)}.</p>`)}
   ${G.gap.repo?R(5,`<div class="card"><div class="eyebrow" style="margin-bottom:.3em">You came back with</div><b style="font-size:1.4em">${esc(mk(G.gap.repo.split('/')[1]))}</b><br><span class="sub">“${esc(mk(G.gap.msg||''))}”</span></div>`):''}`);
 
+if (C.totals && C.totals.cost > 0) { // Claude-only screens: skipped when there are no Claude Code logs
 S('#180d04','#f97316','#fdba74', `
   ${R(0,'<div class="eyebrow">Burn Rate</div>')}
   ${R(1,'<h2>At list API prices, you spent</h2>')}
@@ -303,12 +304,13 @@ S('#0a0a22','#6366f1','#a5b4fc', `
   ${R(3, bars(hoursArr, null, Array.from({length:24},(_,h)=>h%6?'':hr(h))))}
   ${R(4,`<p class="sub">${Math.round(X.night_share*100)}% of your prompts landed between 10pm and 5am.</p>`)}`);
 
+}
 S('#191304','#eab308','#fde047', `
   ${R(0,'<div class="eyebrow">Peak days</div>')}
   ${R(1,'<h2>Your biggest day on GitHub</h2>')}
   ${R(2,`<div class="mid" style="font-size:3em">${fmtDay(G.busiest.date)}</div>`)}
   ${R(3,`<div class="stats"><div><b>${G.busiest.commits}</b><span>commits</span></div><div><b class="up">+${k(G.busiest.add)}</b><span>added</span></div><div><b class="down">−${k(G.busiest.del)}</b><span>deleted</span></div></div>`)}
-  ${R(4,`<div class="card"><div class="eyebrow" style="margin-bottom:.3em">Priciest Claude day</div><b style="font-size:1.5em">${fmtDay(topDay[0])}</b> · ${usd(topDay[1].cost)}<br><span class="sub">${n(topDay[1].prompts)} prompts</span></div>`)}`);
+  ${topDay ? R(4,`<div class="card"><div class="eyebrow" style="margin-bottom:.3em">Priciest Claude day</div><b style="font-size:1.5em">${fmtDay(topDay[0])}</b> · ${usd(topDay[1].cost)}<br><span class="sub">${n(topDay[1].prompts)} prompts</span></div>`) : ''}`);
 
 S('#06150e','#22c55e','#86efac', `
   ${R(0,'<div class="eyebrow">Vibe-coded share</div>')}

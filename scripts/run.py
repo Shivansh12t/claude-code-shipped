@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One command: collect GitHub + Claude Code stats, build the recap, open it.
 
-Usage: run.py [--year 2026] [--out ./code-shipped-2026] [--bulk 20000] [--vibe 2000]
+Usage: run.py [--year 2026] [--out ./claude-code-shipped-2026] [--bulk 20000] [--vibe 2000]
               [--no-open] [--skip-github] [--skip-claude]
 
 Everything is written under --out (raw data, commit cache, shipped.html).
@@ -26,15 +26,16 @@ def run(script, *args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--year", type=int, default=date.today().year)
-    ap.add_argument("--out", default=None, help="output folder (default ./code-shipped-<year>)")
+    ap.add_argument("--out", default=None, help="output folder (default ./claude-code-shipped-<year>)")
     ap.add_argument("--bulk", type=int, default=20000, help="ignore single commits above this many changed lines (vendored dirs, data dumps)")
     ap.add_argument("--vibe", type=int, default=2000, help="lines/day that count as a big-ship day")
+    ap.add_argument("--claude-root", default=os.path.expanduser("~/.claude/projects"), help="Claude Code log folder")
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--skip-github", action="store_true", help="reuse existing github.json")
     ap.add_argument("--skip-claude", action="store_true", help="reuse existing claude.json")
     a = ap.parse_args()
 
-    out = os.path.abspath(a.out or f"code-shipped-{a.year}")
+    out = os.path.abspath(a.out or f"claude-code-shipped-{a.year}")
     data = os.path.join(out, "data")
     os.makedirs(data, exist_ok=True)
 
@@ -48,7 +49,7 @@ def main():
 
     if not a.skip_claude:
         step("Reading Claude Code usage from ~/.claude/projects")
-        run("collect_claude.py", "--year", a.year, "--out", os.path.join(data, "claude.json"))
+        run("collect_claude.py", "--year", a.year, "--root", a.claude_root, "--out", os.path.join(data, "claude.json"))
 
     step("Building your recap")
     html = os.path.join(out, "shipped.html")
